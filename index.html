@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What It Means — An Interactive Story</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap');
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+
+  :root{
+    --gold:#c8b87a;
+    --gold-dim:#7a6e48;
+    --bg:#0a0a06;
+    --bg2:#111108;
+    --bg3:#181810;
+    --border:#2a2a18;
+    --text:#c0bc9a;
+    --text-dim:#666;
+    --text-faint:#3a3a28;
+  }
+
+  html,body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+
+  /* ── HERO ── */
+  #hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:60px 24px 80px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  #hero::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 40%, rgba(200,184,122,0.06) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(200,184,122,0.02) 32px),
+      repeating-linear-gradient(90deg, transparent, transparent 31px, rgba(200,184,122,0.02) 32px);
+    pointer-events:none;
+  }
+
+  .hero-eyebrow{
+    font-family:'Inter',sans-serif;
+    font-size:11px;
+    font-weight:400;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--gold-dim);
+    margin-bottom:28px;
+  }
+
+  .hero-title{
+    font-family:'EB Garamond',serif;
+    font-size:clamp(42px,8vw,80px);
+    font-weight:400;
+    color:var(--gold);
+    line-height:1.1;
+    margin-bottom:8px;
+    letter-spacing:-0.5px;
+  }
+
+  .hero-subtitle{
+    font-family:'EB Garamond',serif;
+    font-size:clamp(16px,3vw,22px);
+    font-style:italic;
+    color:var(--text-dim);
+    margin-bottom:40px;
+  }
+
+  .hero-desc{
+    font-size:14px;
+    font-weight:300;
+    color:var(--text-dim);
+    max-width:480px;
+    line-height:1.8;
+    margin-bottom:48px;
+  }
+
+  .hero-cta{
+    display:inline-block;
+    padding:12px 32px;
+    border:0.5px solid var(--gold-dim);
+    border-radius:4px;
+    font-size:13px;
+    font-weight:400;
+    letter-spacing:1px;
+    color:var(--gold);
+    text-decoration:none;
+    transition:background 0.2s, border-color 0.2s;
+    cursor:pointer;
+    background:transparent;
+  }
+  .hero-cta:hover{background:rgba(200,184,122,0.06);border-color:var(--gold);}
+
+  .scroll-hint{
+    position:absolute;
+    bottom:28px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:11px;
+    color:var(--text-faint);
+    letter-spacing:2px;
+    text-transform:uppercase;
+    animation:fadeUpDown 2s ease-in-out infinite;
+  }
+  @keyframes fadeUpDown{0%,100%{opacity:0.3;transform:translateX(-50%) translateY(0);}50%{opacity:0.7;transform:translateX(-50%) translateY(-4px);}}
+
+  /* ── DIVIDER ── */
+  .divider{
+    width:100%;
+    border:none;
+    border-top:0.5px solid var(--border);
+  }
+
+  /* ── ABOUT SECTION ── */
+  #about{
+    max-width:680px;
+    margin:0 auto;
+    padding:80px 24px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:48px;
+    align-items:start;
+  }
+
+  @media(max-width:580px){#about{grid-template-columns:1fr;gap:32px;padding:48px 20px;}}
+
+  .about-block{}
+  .about-label{
+    font-size:10px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--gold-dim);
+    margin-bottom:14px;
+  }
+  .about-heading{
+    font-family:'EB Garamond',serif;
+    font-size:26px;
+    font-weight:400;
+    color:var(--gold);
+    line-height:1.3;
+    margin-bottom:14px;
+  }
+  .about-body{
+    font-size:13px;
+    font-weight:300;
+    color:var(--text-dim);
+    line-height:1.85;
+  }
+
+  .stat-list{
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .stat-item{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+  }
+  .stat-num{
+    font-family:'EB Garamond',serif;
+    font-size:32px;
+    color:var(--gold);
+    line-height:1;
+    flex-shrink:0;
+  }
+  .stat-desc{
+    font-size:12px;
+    color:var(--text-dim);
+    line-height:1.5;
+  }
+
+  /* ── QUESTIONS ── */
+  #questions{
+    background:var(--bg2);
+    border-top:0.5px solid var(--border);
+    border-bottom:0.5px solid var(--border);
+    padding:64px 24px;
+  }
+  .q-inner{
+    max-width:680px;
+    margin:0 auto;
+  }
+  .q-label{
+    font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-dim);margin-bottom:20px;
+  }
+  .q-heading{
+    font-family:'EB Garamond',serif;font-size:clamp(20px,4vw,30px);color:var(--gold);margin-bottom:32px;line-height:1.3;
+  }
+  .q-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  @media(max-width:480px){.q-grid{grid-template-columns:1fr;}}
+  .q-card{
+    background:var(--bg3);
+    border:0.5px solid var(--border);
+    border-radius:6px;
+    padding:16px 18px;
+    font-family:'EB Garamond',serif;
+    font-style:italic;
+    font-size:15px;
+    color:var(--text-dim);
+    line-height:1.5;
+  }
+  .q-card::before{
+    content:'"';
+    display:block;
+    font-size:28px;
+    color:var(--text-faint);
+    line-height:1;
+    margin-bottom:4px;
+  }
+
+  /* ── GAME SECTION ── */
+  #game-section{
+    padding:64px 0 0;
+  }
+  .game-header{
+    text-align:center;
+    padding:0 24px 40px;
+  }
+  .game-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-dim);margin-bottom:14px;}
+  .game-heading{font-family:'EB Garamond',serif;font-size:clamp(24px,5vw,38px);color:var(--gold);margin-bottom:12px;}
+  .game-sub{font-size:13px;color:var(--text-dim);max-width:440px;margin:0 auto;line-height:1.7;}
+
+  #game-frame-wrap{
+    width:100%;
+    max-width:700px;
+    margin:0 auto;
+    border-top:0.5px solid var(--border);
+    border-bottom:0.5px solid var(--border);
+  }
+
+  /* ── GAME ITSELF (copied from v6) ── */
+  #wrap{background:#0d0d08;width:100%;}
+  #hud{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#0a0a05;border-bottom:1px solid #2a2a18;}
+  #hud-title{font-size:11px;font-weight:500;color:#c8b87a;flex:1;font-family:'Inter',sans-serif;}
+  .hstat{font-size:10px;color:#666;display:flex;align-items:center;gap:2px;font-family:'Inter',sans-serif;}
+  .hstat b{color:#c8b87a;}
+  #canvas-wrap{position:relative;width:100%;}
+  canvas{display:block;width:100%;image-rendering:pixelated;}
+  #dialog-box{display:none;position:absolute;bottom:0;left:0;right:0;background:rgba(6,6,3,0.97);border-top:1px solid #3a3820;padding:8px 12px 10px;}
+  #dlg-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+  #dlg-portrait{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;border:1px solid #4a4830;}
+  #dlg-speaker{font-size:10px;color:#c8b87a;font-weight:500;text-transform:uppercase;letter-spacing:0.5px;font-family:'Inter',sans-serif;}
+  #dlg-text{font-size:12px;color:#d4d0b8;line-height:1.6;margin-bottom:8px;font-family:'Inter',sans-serif;}
+  #dlg-choices{display:flex;flex-direction:column;gap:4px;}
+  .dc{background:transparent;border:0.5px solid #3a3820;border-radius:5px;padding:6px 9px;font-size:11px;color:#b8b498;cursor:pointer;text-align:left;transition:all 0.15s;font-family:'Inter',sans-serif;}
+  .dc:hover{background:#1e1e10;border-color:#6a6040;color:#e0d8a0;}
+  #bottom{padding:4px 10px;background:#0a0a05;border-top:1px solid #2a2a18;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .dpad{display:grid;grid-template-columns:repeat(3,24px);gap:1px;flex-shrink:0;}
+  .dpad button{width:24px;height:24px;background:#1a1a10;border:0.5px solid #333320;border-radius:3px;color:#666;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .dpad button:hover{background:#2a2a18;color:#c8b87a;}
+  .dpad button:active{transform:scale(0.9);}
+  .dpad .e{visibility:hidden;}
+  #pw{display:flex;gap:3px;align-items:center;flex-shrink:0;}
+  .pnode{width:8px;height:8px;border-radius:50%;background:#222;border:1px solid #333;transition:background 0.4s;}
+  .pnode.done{background:#c8b87a;}
+  .pnode.cur{background:#666;}
+  #logtxt{font-size:10px;color:#555;flex:1;min-width:80px;line-height:1.3;font-family:'Inter',sans-serif;}
+  #eo{display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(6,6,3,0.97);flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;overflow-y:auto;}
+  #eo.show{display:flex;}
+  #et{font-size:22px;font-weight:400;color:#c8b87a;margin-bottom:4px;font-family:'EB Garamond',serif;}
+  #es{font-size:11px;color:#666;margin-bottom:12px;letter-spacing:0.5px;}
+  #eb{font-size:13px;color:#c0bc9a;line-height:1.85;max-width:480px;margin-bottom:14px;font-family:'EB Garamond',serif;font-size:15px;}
+  #etr{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:12px;}
+  .epill{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:500;}
+  #escg{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:360px;margin-bottom:12px;}
+  .esc{background:#111108;border-radius:6px;padding:7px 9px;}
+  .esc .el{font-size:9px;color:#555;margin-bottom:2px;}
+  .esc .eb2{height:3px;background:#222;border-radius:2px;margin-bottom:2px;}
+  .esc .ef{height:3px;border-radius:2px;}
+  .esc .ev{font-size:9px;color:#555;}
+  #ecl{font-size:10px;color:#555;line-height:1.9;margin-bottom:12px;}
+  #ebr{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+  #ebr button{background:transparent;border:0.5px solid #444;border-radius:5px;padding:7px 14px;font-size:11px;color:#c8b87a;cursor:pointer;font-family:'Inter',sans-serif;}
+  #ebr button:hover{background:#1a1a10;}
+
+  /* ── FOOTER ── */
+  #footer{
+    padding:48px 24px;
+    text-align:center;
+    border-top:0.5px solid var(--border);
+  }
+  .footer-title{
+    font-family:'EB Garamond',serif;
+    font-size:18px;
+    color:var(--gold-dim);
+    margin-bottom:8px;
+  }
+  .footer-sub{font-size:11px;color:var(--text-faint);letter-spacing:1px;}
+
+  /* ── SMOOTH SCROLL ── */
+  html{scroll-behavior:smooth;}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section id="hero">
+  <p class="hero-eyebrow">A Final Project — Unit 7</p>
+  <h1 class="hero-title">What It Means</h1>
+  <p class="hero-subtitle">to be human</p>
+  <p class="hero-desc">
+    An interactive story set in the ruins of a collapsed world.
+    Five strangers. Five impossible choices.
+    No right answers — only honest ones.
+  </p>
+  <a class="hero-cta" href="#game-section">Begin the story ↓</a>
+  <p class="scroll-hint">scroll</p>
+</section>
+
+<hr class="divider">
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-block">
+    <p class="about-label">The Project</p>
+    <h2 class="about-heading">A game about the questions that don't have easy answers</h2>
+    <p class="about-body">
+      This project explores the question of what it means to be human
+      through the lens of moral choice. Set two years after a societal
+      collapse, you play as a lone survivor navigating the ruins of a
+      settlement called Ashfield — where every encounter forces you to
+      confront something real about human nature.
+    </p>
+  </div>
+  <div class="about-block">
+    <p class="about-label">By the numbers</p>
+    <ul class="stat-list">
+      <li class="stat-item"><span class="stat-num">5</span><span class="stat-desc">moral dilemmas, each with no objectively correct answer</span></li>
+      <li class="stat-item"><span class="stat-num">5</span><span class="stat-desc">possible endings, shaped by your cumulative choices</span></li>
+      <li class="stat-item"><span class="stat-num">1</span><span class="stat-desc">question underneath all of them: who are you, really?</span></li>
+    </ul>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- QUESTIONS -->
+<section id="questions">
+  <div class="q-inner">
+    <p class="q-label">The Inquiry</p>
+    <h2 class="q-heading">Every choice in this game is an answer to one of these questions</h2>
+    <div class="q-grid">
+      <div class="q-card">What does it mean to be human?</div>
+      <div class="q-card">Are human beings primarily good, evil, or somewhere in between?</div>
+      <div class="q-card">How do I express my humanity?</div>
+      <div class="q-card">Is there hope for humanity?</div>
+      <div class="q-card">What is the value of a human being?</div>
+      <div class="q-card">What is the human condition?</div>
+    </div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="game-section">
+  <div class="game-header">
+    <p class="game-label">The Experience</p>
+    <h2 class="game-heading">Ashfield — Year 2 After The Collapse</h2>
+    <p class="game-sub">Use arrow keys or WASD to move. Walk into glowing characters to speak with them. Follow the path.</p>
+  </div>
+  <div id="game-frame-wrap">
+    <div id="wrap">
+      <div id="hud">
+        <div id="hud-title">Ashfield — Year 2 After The Collapse</div>
+        <div class="hstat">HP <b id="hh">100</b></div>
+        <div class="hstat">Food <b id="hf">3</b></div>
+      </div>
+      <div id="canvas-wrap">
+        <canvas id="gc" width="700" height="448"></canvas>
+        <div id="dialog-box">
+          <div id="dlg-top"><div id="dlg-portrait"></div><div id="dlg-speaker"></div></div>
+          <div id="dlg-text"></div>
+          <div id="dlg-choices"></div>
+        </div>
+        <div id="eo">
+          <div id="et"></div><div id="es"></div><div id="eb"></div>
+          <div id="etr"></div><div id="escg"></div><div id="ecl"></div>
+          <div id="ebr"><button onclick="location.reload()">Play again</button></div>
+        </div>
+      </div>
+      <div id="bottom">
+        <div class="dpad">
+          <div class="e"></div><button onclick="mv(0,-1)">↑</button><div class="e"></div>
+          <button onclick="mv(-1,0)">←</button><div class="e"></div><button onclick="mv(1,0)">→</button>
+          <div class="e"></div><button onclick="mv(0,1)">↓</button><div class="e"></div>
+        </div>
+        <div id="pw"></div>
+        <div id="logtxt">Arrow keys / WASD. Walk into glowing characters to talk.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <p class="footer-title">What It Means — Unit 7 Final Project</p>
+  <p class="footer-sub">Created with care &nbsp;·&nbsp; Exploring the human condition</p>
+</footer>
+
+<script>
+const canvas=document.getElementById('gc');
+const ctx=canvas.getContext('2d');
+const CW=700,CH=448,T=28;
+
+let karma=50,hp=100,food=3;
+let dlgOpen=false;
+let done=[];
+let clog=[];
+let scores={compassion:0,justice:0,courage:0,sacrifice:0,survival:0};
+let traits=[];
+let frame=0,playerDir=1,playerStep=0;
+
+const QUEST_ORDER=['elder','guard','doctor','stranger','cache'];
+
+const NCOLS=25,NROWS=16;
+const grid=[];
+for(let r=0;r<NROWS;r++) grid.push(Array(NCOLS).fill('#'));
+
+function open(r,c){if(r>=0&&r<NROWS&&c>=0&&c<NCOLS)grid[r][c]='.';}
+function hLine(r,c1,c2){for(let c=c1;c<=c2;c++)open(r,c);}
+function vLine(c,r1,r2){for(let r=r1;r<=r2;r++)open(r,c);}
+
+hLine(1,1,23);
+vLine(1,1,3);
+hLine(3,1,7);
+grid[3][4]='E';
+vLine(7,3,5);
+hLine(5,7,15);
+grid[5][12]='G';
+vLine(15,5,7);
+hLine(7,15,21);
+vLine(21,7,9);
+hLine(9,5,21);
+grid[9][18]='D';
+vLine(5,9,11);
+hLine(11,5,17);
+grid[11][10]='T';
+vLine(17,11,13);
+hLine(13,17,23);
+grid[13][20]='F';
+grid[13][23]='X';
+grid[1][1]='S';
+
+const MAZEDATA=grid.map(row=>row.join(''));
+const ROWS2=MAZEDATA.length,COLS2=MAZEDATA[0].length;
+
+const NPC_CHARS={E:'elder',G:'guard',D:'doctor',T:'stranger',F:'cache'};
+const NPC_INFO={
+  elder:{color:'#9988cc',emoji:'👵',name:'Elder Mara',
+    dialog:"My granddaughter is burning with fever. The clinic has medicine but they want two food rations I don't have. Please — she's all I have left.",
+    choices:[
+      {text:'Give your food rations. She needs them more.',karma:+20,sc:{compassion:3,sacrifice:2},trait:'compassion',log:'Gave food to Elder Mara'},
+      {text:'Promise to speak to the clinic on her behalf.',karma:+8,sc:{compassion:1,courage:1},trait:null,log:'Offered to negotiate for the elder'},
+      {text:"Sorry — you can't spare what you have.",karma:-8,sc:{survival:2},trait:'survival',log:'Refused the elder'},
+    ]},
+  guard:{color:'#cc8844',emoji:'⚔️',name:'Guard Rhen',
+    dialog:"I caught a boy, maybe 14, stealing from the food store. Camp law says exile. But he's starving and alone. What would you do?",
+    choices:[
+      {text:'Enforce the law. Rules protect everyone equally.',karma:-5,sc:{justice:3},trait:'justice',log:'Enforced exile for the thief'},
+      {text:'Community service instead. Punishment should teach.',karma:+15,sc:{justice:2,compassion:1},trait:'justice',log:'Argued for mercy and rehabilitation'},
+      {text:'Slip him food and tell him to disappear tonight.',karma:+5,sc:{compassion:2},trait:'compassion',log:'Helped the boy escape quietly'},
+    ]},
+  doctor:{color:'#44aaaa',emoji:'⚕️',name:'Dr. Vassin',
+    dialog:"One dose of medicine. Two patients: the woman who founded this camp — and a young mother of three children. Who gets it?",
+    choices:[
+      {text:'The founder. She built everything here.',karma:+5,sc:{justice:2,compassion:1},trait:null,log:'Chose to save the camp founder'},
+      {text:'The mother. Her children need her alive.',karma:+5,sc:{compassion:3},trait:'compassion',log:'Chose to save the young mother'},
+      {text:"This isn't my call to make.",karma:-5,sc:{survival:2},trait:'survival',log:'Refused to decide'},
+    ]},
+  stranger:{color:'#cc5555',emoji:'🩸',name:'Wounded Stranger',
+    dialog:"Twenty survivors — children too — are trapped in the collapsed mill. Nobody knows but you. Helping them risks the camp. They'll die by morning.",
+    choices:[
+      {text:'Rally the camp now. We have to go.',karma:+20,sc:{courage:3,compassion:2},trait:'courage',log:'Rallied the camp to rescue survivors'},
+      {text:'Bring it to the council. Let them decide.',karma:+8,sc:{justice:2},trait:null,log:'Brought rescue to the council'},
+      {text:"Stay quiet. The camp can't risk it.",karma:-15,sc:{survival:3},trait:'survival',log:'Kept the survivors secret'},
+    ]},
+  cache:{color:'#6a8840',emoji:'📦',name:'Food Cache',
+    dialog:"A hidden cache — a week's worth of food. A note reads: 'For the Millbrook family.' You haven't eaten properly in days.",
+    choices:[
+      {text:'Leave it. It belongs to someone.',karma:+15,sc:{justice:2,compassion:1},trait:null,log:'Left the Millbrook cache untouched'},
+      {text:'Take just enough for today.',karma:-3,sc:{survival:1},trait:null,log:'Took a little from the cache'},
+      {text:'Take everything. Survival has no name on it.',karma:-18,sc:{survival:3},trait:'survival',log:'Took all the Millbrook food'},
+    ]},
+};
+
+let npcPositions={},playerStart={r:1,c:1},endPos={r:-1,c:-1};
+for(let r=0;r<ROWS2;r++) for(let c=0;c<COLS2;c++){
+  const ch=MAZEDATA[r][c];
+  if(ch==='S')playerStart={r,c};
+  else if(ch==='X')endPos={r,c};
+  else if(NPC_CHARS[ch])npcPositions[NPC_CHARS[ch]]={r,c};
+}
+let player={...playerStart};
+
+function walkable(r,c){if(r<0||c<0||r>=ROWS2||c>=COLS2)return false;return MAZEDATA[r][c]!=='#';}
+function npcIdAt(r,c){return QUEST_ORDER.find(id=>{const p=npcPositions[id];return p&&p.r===r&&p.c===c&&!done.includes(id);});}
+function nextQ(){for(let q of QUEST_ORDER)if(!done.includes(q))return q;return null;}
+function allDone(){return QUEST_ORDER.every(q=>done.includes(q));}
+function setLog(m){document.getElementById('logtxt').textContent=m;}
+
+function updateHUD(){
+  document.getElementById('hh').textContent=hp;
+  document.getElementById('hf').textContent=food;
+  QUEST_ORDER.forEach(id=>{
+    const el=document.getElementById('pn-'+id);
+    if(!el)return;
+    if(done.includes(id))el.className='pnode done';
+    else if(nextQ()===id)el.className='pnode cur';
+    else el.className='pnode';
+  });
+}
+
+function initPnodes(){
+  const pw=document.getElementById('pw');pw.innerHTML='';
+  QUEST_ORDER.forEach(id=>{const d=document.createElement('div');d.className='pnode';d.id='pn-'+id;pw.appendChild(d);});
+}
+
+function mv(dc,dr){
+  if(dlgOpen)return;
+  const nr=player.r+dr,nc=player.c+dc;
+  if(dc!==0)playerDir=dc>0?1:-1;
+  const nqid=npcIdAt(nr,nc);
+  if(nqid){if(nqid===nextQ())openDlg(nqid);else setLog('Something important here — attend to others first.');return;}
+  if(endPos.r===nr&&endPos.c===nc){if(allDone())showEnding();else setLog('Your journey is not finished. Find everyone first.');return;}
+  if(!walkable(nr,nc))return;
+  player.r=nr;player.c=nc;playerStep++;
+}
+
+function openDlg(npcId){
+  dlgOpen=true;
+  const npc=NPC_INFO[npcId];
+  document.getElementById('dialog-box').style.display='block';
+  const port=document.getElementById('dlg-portrait');
+  port.style.background=npc.color+'33';port.textContent=npc.emoji;
+  document.getElementById('dlg-speaker').textContent=npc.name;
+  document.getElementById('dlg-text').textContent=npc.dialog;
+  const cc=document.getElementById('dlg-choices');cc.innerHTML='';
+  npc.choices.forEach(c=>{
+    const btn=document.createElement('button');btn.className='dc';
+    btn.textContent=c.text;
+    btn.onclick=()=>{
+      karma=Math.max(0,Math.min(100,karma+c.karma));
+      if(npcId==='cache'){if(c.karma<-10)food+=4;else if(c.karma<0)food+=1;}
+      if(npcId==='elder'&&c.karma>15)food=Math.max(0,food-2);
+      Object.keys(c.sc||{}).forEach(k=>scores[k]=(scores[k]||0)+c.sc[k]);
+      if(c.trait&&!traits.includes(c.trait))traits.push(c.trait);
+      clog.push(c.log);done.push(npcId);
+      closeDlg();updateHUD();setLog(c.log+'.');
+    };
+    cc.appendChild(btn);
+  });
+}
+function closeDlg(){dlgOpen=false;document.getElementById('dialog-box').style.display='none';}
+
+const endings=[
+  {key:'compassion',title:'The Merciful',sub:'You led with your heart.',body:"Every time the path forked between comfort and care, you bent toward others. You absorbed costs so others wouldn't have to. This is a demanding kind of humanity — one that places the weight of the world quietly on your own shoulders. That is a form of love that is also a form of courage."},
+  {key:'justice',title:'The Just',sub:'You held the line.',body:"You believed in fairness — not as an abstraction, but as something worth protecting even when it hurt. You understood that principles exist to protect people, not punish them. What makes you deeply human is your insistence that every person deserves to be treated equally."},
+  {key:'courage',title:'The Brave',sub:'You did not look away.',body:"Again and again you chose the harder thing when silence was available. Courage is not the absence of fear — it is the decision that something else matters more. A person who acts when inaction is comfortable understands that humanity is a condition you practice every day."},
+  {key:'sacrifice',title:'The Devoted',sub:'You gave without being asked.',body:"You gave — often without acknowledgment, often at real cost. There is a profound humanity in placing someone else at the centre of your own story. This is not weakness. It is the most demanding kind of strength."},
+  {key:'survival',title:'The Survivor',sub:'You chose yourself — and that is also human.',body:"You protected yourself. Self-preservation is the oldest human instinct and there is no shame in it. The question your life keeps raising is: what do you owe others, and what do you owe yourself? You answered honestly, and honesty is its own kind of integrity."},
+];
+
+function showEnding(){
+  const topKey=Object.keys(scores).reduce((a,b)=>scores[a]>=scores[b]?a:b);
+  const e=endings.find(x=>x.key===topKey)||endings[0];
+  document.getElementById('et').textContent=e.title;
+  document.getElementById('es').textContent=e.sub;
+  document.getElementById('eb').textContent=e.body;
+  const pc={compassion:['#E1F5EE','#085041'],justice:['#E6F1FB','#0C447C'],courage:['#FAEEDA','#633806'],sacrifice:['#FBEAF0','#72243E'],survival:['#F1EFE8','#444441']};
+  const pn={compassion:'Compassion',justice:'Justice',courage:'Courage',sacrifice:'Devotion',survival:'Survival'};
+  const tr=document.getElementById('etr');tr.innerHTML='';
+  (traits.length?traits:['survival']).forEach(t=>{const p=document.createElement('span');p.className='epill';p.style.background=pc[t][0];p.style.color=pc[t][1];p.textContent=pn[t]||t;tr.appendChild(p);});
+  const mx=Math.max(...Object.values(scores),1);
+  const bc={compassion:'#1D9E75',justice:'#378ADD',courage:'#EF9F27',sacrifice:'#D4537E',survival:'#888780'};
+  const sg=document.getElementById('escg');sg.innerHTML='';
+  Object.entries(scores).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{
+    const pct=Math.round((v/mx)*100);
+    const d=document.createElement('div');d.className='esc';
+    d.innerHTML=`<div class="el">${pn[k]}</div><div class="eb2"><div class="ef" style="width:${pct}%;background:${bc[k]}"></div></div><div class="ev">${pct}%</div>`;
+    sg.appendChild(d);
+  });
+  document.getElementById('ecl').innerHTML='Your choices:<br>'+clog.map((c,i)=>`${i+1}. ${c}`).join('<br>');
+  document.getElementById('eo').className='show';
+}
+
+function drawBrickWall(px,py){
+  ctx.fillStyle='#28221a';ctx.fillRect(px,py,T,T);
+  const bH=7,bW=13;
+  for(let row=0;row<Math.ceil(T/bH)+1;row++){
+    const offset=(row%2===0)?0:7;
+    for(let col=-1;col<Math.ceil(T/bW)+1;col++){
+      const bx=col*bW+offset,by=row*bH;
+      const x1=Math.max(bx+1,0),y1=Math.max(by+1,0),x2=Math.min(bx+bW-1,T),y2=Math.min(by+bH-1,T);
+      if(x2<=x1||y2<=y1)continue;
+      ctx.fillStyle=((col+row)%3===0)?'#3e3020':((col+row)%3===1)?'#3a2c1c':'#362818';
+      ctx.fillRect(px+x1,py+y1,x2-x1,y2-y1);
+      ctx.fillStyle='rgba(255,215,140,0.07)';ctx.fillRect(px+x1,py+y1,x2-x1,1);
+      ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(px+x1,py+y2-1,x2-x1,1);
+      ctx.fillStyle='rgba(255,215,140,0.04)';ctx.fillRect(px+x1,py+y1,1,y2-y1);
+    }
+  }
+  ctx.strokeStyle='rgba(0,0,0,0.6)';ctx.lineWidth=0.5;ctx.strokeRect(px+0.5,py+0.5,T-1,T-1);
+}
+
+function drawFloor(px,py,r,c){
+  ctx.fillStyle=(c+r)%2===0?'#181810':'#1c1c14';ctx.fillRect(px,py,T,T);
+  if((c*11+r*7)%17===0){ctx.fillStyle='rgba(160,140,80,0.06)';ctx.fillRect(px+5,py+6,3,1);ctx.fillRect(px+6,py+7,1,3);}
+  if((c*5+r*13)%23===0){ctx.fillStyle='rgba(100,90,60,0.08)';ctx.fillRect(px+2,py+2,2,2);}
+}
+
+function drawNPCSprite(id){
+  const pos=npcPositions[id];if(!pos)return;
+  const npc=NPC_INFO[id],isDone=done.includes(id),isNext=nextQ()===id;
+  const px=pos.c*T,py=pos.r*T,cx=px+T/2,cy=py+T/2;
+  const pulse=0.18+0.14*Math.sin(frame*0.07);
+  if(!isDone){
+    if(isNext){ctx.fillStyle=`rgba(200,184,122,${pulse*0.55})`;ctx.beginPath();ctx.arc(cx,cy,T*0.72,0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle=npc.color+'55';ctx.beginPath();ctx.arc(cx,cy,T*0.42,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=npc.color;ctx.beginPath();ctx.arc(cx,cy,T*0.29,0,Math.PI*2);ctx.fill();
+    ctx.font=Math.floor(T*0.34)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(npc.emoji,cx,cy+1);
+    if(isNext){const b=Math.sin(frame*0.1)*2;ctx.fillStyle='#c8b87a';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('!',cx,py-2+b);}
+    ctx.fillStyle='rgba(200,184,122,0.5)';ctx.font='7px sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(npc.name.split(' ')[0],cx,py+T+2);
+  } else {
+    ctx.fillStyle='rgba(60,100,60,0.3)';ctx.beginPath();ctx.arc(cx,cy,T*0.28,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(100,210,100,0.85)';ctx.font='10px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✓',cx,cy);
+  }
+}
+
+function drawEnd(){
+  const {r,c}=endPos;if(r<0)return;
+  const px=c*T,py=r*T,cx=px+T/2,cy=py+T/2,ready=allDone();
+  const p=0.28+0.2*Math.sin(frame*0.08);
+  ctx.fillStyle=ready?`rgba(200,184,122,${p})`:'rgba(60,60,40,0.12)';
+  ctx.beginPath();ctx.arc(cx,cy,T*0.48,0,Math.PI*2);ctx.fill();
+  ctx.font=Math.floor(T*0.4)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🌅',cx,cy+1);
+  ctx.fillStyle=ready?'rgba(200,184,122,0.75)':'rgba(80,80,60,0.35)';
+  ctx.font='bold 6px sans-serif';ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText(ready?"JOURNEY'S END":'???',cx,py+T+1);
+}
+
+function drawPlayer(){
+  const px=player.c*T,py=player.r*T,cx=px+T/2,cy=py+T/2;
+  const bob=Math.sin(frame*0.13)*1.1,flip=playerDir<0;
+  ctx.fillStyle='rgba(0,0,0,0.28)';ctx.beginPath();ctx.ellipse(cx,cy+T*0.35,T*0.2,T*0.08,0,0,Math.PI*2);ctx.fill();
+  ctx.save();if(flip){ctx.translate(cx*2,0);ctx.scale(-1,1);}
+  const ls=Math.sin(playerStep*0.5)*2.5;
+  ctx.fillStyle='#4a3820';ctx.fillRect(cx-5,cy+6+bob+ls,4,5);ctx.fillRect(cx+1,cy+6+bob-ls,4,5);
+  ctx.fillStyle='#3a2810';ctx.fillRect(cx-6,cy+9+bob+ls,5,2);ctx.fillRect(cx+1,cy+9+bob-ls,5,2);
+  ctx.fillStyle='#3a3828';ctx.fillRect(cx-5,cy+1+bob,4,7);ctx.fillRect(cx+1,cy+1+bob,4,7);
+  ctx.fillStyle='#6a4e2a';ctx.fillRect(cx-7,cy-8+bob,14,11);
+  ctx.fillStyle='#523c20';ctx.fillRect(cx-2,cy-8+bob,4,11);
+  ctx.fillStyle='#8a6a3a';ctx.fillRect(cx-7,cy-8+bob,14,3);
+  ctx.fillStyle='#2a2010';ctx.fillRect(cx-7,cy+2+bob,14,2);
+  ctx.fillStyle='#c8a840';ctx.fillRect(cx-2,cy+2+bob,4,2);
+  ctx.fillStyle='#6a4e2a';ctx.fillRect(cx-10,cy-6+bob,4,8);ctx.fillRect(cx+6,cy-6+bob,4,8);
+  ctx.fillStyle='#d4906a';ctx.fillRect(cx-10,cy+1+bob,4,3);ctx.fillRect(cx+6,cy+1+bob,4,3);
+  ctx.fillStyle='#d4906a';ctx.fillRect(cx-2,cy-10+bob,4,4);
+  ctx.fillStyle='#e0a878';ctx.beginPath();ctx.arc(cx,cy-14+bob,7,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#2a1a0a';ctx.fillRect(cx-4,cy-16+bob,2,2);ctx.fillRect(cx+2,cy-16+bob,2,2);
+  ctx.fillStyle='#b07050';ctx.fillRect(cx-2,cy-12+bob,4,1);
+  ctx.fillStyle='#2a2010';ctx.fillRect(cx-9,cy-19+bob,18,2);ctx.fillRect(cx-6,cy-26+bob,12,8);
+  ctx.fillStyle='#c8a840';ctx.fillRect(cx-6,cy-21+bob,12,2);
+  ctx.strokeStyle='rgba(232,200,74,0.3)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy+bob,T*0.43,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
+}
+
+function drawMinimap(){
+  const mmW=68,mmH=44,mmX=CW-mmW-6,mmY=6;
+  ctx.fillStyle='rgba(0,0,0,0.8)';ctx.fillRect(mmX,mmY,mmW,mmH);
+  ctx.strokeStyle='#3a3820';ctx.lineWidth=0.5;ctx.strokeRect(mmX,mmY,mmW,mmH);
+  const tw=mmW/COLS2,th=mmH/ROWS2;
+  for(let r=0;r<ROWS2;r++) for(let c=0;c<COLS2;c++){
+    ctx.fillStyle=MAZEDATA[r][c]==='#'?'#3a3020':'#111108';
+    ctx.fillRect(mmX+c*tw,mmY+r*th,Math.ceil(tw)+0.5,Math.ceil(th)+0.5);
+  }
+  QUEST_ORDER.forEach(id=>{const p=npcPositions[id];if(!p)return;ctx.fillStyle=done.includes(id)?'#4a8040':NPC_INFO[id].color;ctx.fillRect(mmX+p.c*tw-0.5,mmY+p.r*th-0.5,tw+1,th+1);});
+  if(endPos.r>=0){ctx.fillStyle=allDone()?'#c8b87a':'#555';ctx.fillRect(mmX+endPos.c*tw,mmY+endPos.r*th,tw+1,th+1);}
+  ctx.fillStyle='#e8c84a';ctx.fillRect(mmX+player.c*tw-1,mmY+player.r*th-1,tw+2,th+2);
+}
+
+function drawScene(){
+  ctx.clearRect(0,0,CW,CH);ctx.fillStyle='#0d0d08';ctx.fillRect(0,0,CW,CH);
+  for(let r=0;r<ROWS2;r++) for(let c=0;c<COLS2;c++){
+    const px=c*T,py=r*T;
+    if(MAZEDATA[r][c]==='#')drawBrickWall(px,py);else drawFloor(px,py,r,c);
+  }
+  QUEST_ORDER.forEach(drawNPCSprite);drawEnd();drawPlayer();drawMinimap();
+}
+
+function loop(){frame++;if(document.getElementById('eo').className!=='show')drawScene();requestAnimationFrame(loop);}
+
+document.addEventListener('keydown',e=>{
+  if(dlgOpen){if(e.key==='Escape')closeDlg();return;}
+  if(e.key==='ArrowUp'||e.key==='w'){e.preventDefault();mv(0,-1);}
+  else if(e.key==='ArrowDown'||e.key==='s'){e.preventDefault();mv(0,1);}
+  else if(e.key==='ArrowLeft'||e.key==='a'){e.preventDefault();mv(-1,0);}
+  else if(e.key==='ArrowRight'||e.key==='d'){e.preventDefault();mv(1,0);}
+});
+
+initPnodes();updateHUD();loop();
+</script>
+</body>
+</html>
